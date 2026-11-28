@@ -1,0 +1,69 @@
+from .models import (
+    UserProfile, Category, SubCategory, Product, ProductImage, Review)
+from rest_framework import viewsets, generics
+from rest_framework.filters import SearchFilter, OrderingFilter
+from django_filters.rest_framework import DjangoFilterBackend
+from .filters import ProductFilter
+from .pagination import CategoryPagination,SubCategoryPagination, ProductPagination
+from .serializers import (
+    UserProfileSerializer, CategorySerializer,CategoryDetailSerializer,
+    SubCategorySerializer, ProductSerializer, ProductImageSerializer, ReviewSerializer
+)
+
+
+class UserProfileViewSet(viewsets.ModelViewSet):
+    queryset = UserProfile.objects.all()
+    serializer_class = UserProfileSerializer
+
+
+class CategoryViewSet(viewsets.ModelViewSet):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    pagination_class = CategoryPagination
+
+
+class SubCategoryViewSet(viewsets.ModelViewSet):
+    queryset = SubCategory.objects.all()
+    serializer_class = SubCategorySerializer
+    pagination_class = SubCategoryPagination
+
+class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+
+
+class ProductImageViewSet(viewsets.ModelViewSet):
+    queryset = ProductImage.objects.all()
+    serializer_class = ProductImageSerializer
+
+
+class ReviewViewSet(viewsets.ModelViewSet):
+    queryset = Review.objects.all()
+    serializer_class = ReviewSerializer
+
+
+class ProductListAPIView(generics.ListAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_class = ProductFilter
+    search_fields = ['article', 'product_name']
+    ordering_fields = ['price', 'create_date']
+    pagination_class = ProductPagination
+
+class ProductDetailAPIView(generics.RetrieveAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+
+class CategoryDetailAPIView(generics.RetrieveAPIView):
+     queryset = Category.objects.all()
+     serializer_class = CategoryDetailSerializer
+
+
+class ProductListView(generics.ListAPIView):
+    serializer_class = ProductSerializer
+
+    def get_queryset(self):
+        return Product.objects.filter(owner=self.request.user)
+    def get_queryset(self):
+        return UserProfile.objects.filter(id=self.request.user.id)
