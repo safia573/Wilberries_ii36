@@ -1,7 +1,8 @@
 from rest_framework import serializers
 from .models import (
     UserProfile, Category, SubCategory,
-    Product, ProductImage, Review
+    Product, ProductImage, Review,
+    Cart,CartItem
 )
 
 class UserProfileSerializer(serializers.ModelSerializer):
@@ -69,3 +70,35 @@ class ReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
         fields = '__all__'
+
+class CartItemSerializer(serializers.ModelSerializer):
+    item_total = serializers.SerializerMethodField()
+
+    class Meta:
+    model = CartItem
+    fields = ['id', 'product', 'quantity', 'item_total']
+
+    def get_item_total(self, obj):
+        return obj.product.price * obj.quantity
+
+class CartSerializer(serializers.ModelSerializer):
+    items = CartItemSerializer(
+        source='cartitem_set',
+        many=True,
+        read_only=True
+    )
+    total_price = serializers.SerializerMethodField()
+
+
+
+
+    class Meta:
+     model = Cart
+     fields = ['id', 'user', 'items', 'total_price']
+     read_only_fields = ['user']
+
+    def get_total_price(self, obj):
+         return sum(
+        item.product.price * item.quantity
+        for item in obj.cartitem_set.all()
+    )

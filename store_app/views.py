@@ -1,5 +1,5 @@
 from .models import (
-    UserProfile, Category, SubCategory, Product, ProductImage, Review)
+    UserProfile, Category, SubCategory, Product, ProductImage, Review,Cart,CartItem)
 from rest_framework import viewsets, generics
 from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
@@ -8,6 +8,8 @@ from .pagination import CategoryPagination,SubCategoryPagination, ProductPaginat
 from .serializers import (
     UserProfileSerializer, CategorySerializer,CategoryDetailSerializer,
     SubCategorySerializer, ProductSerializer, ProductImageSerializer, ReviewSerializer
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response
 )
 
 
@@ -67,3 +69,28 @@ class ProductListView(generics.ListAPIView):
         return Product.objects.filter(owner=self.request.user)
     def get_queryset(self):
         return UserProfile.objects.filter(id=self.request.user.id)
+
+
+
+class CartViewSet(viewsets.ReadOnlyModelViewSet):
+serializer_class = CartSerializer
+permission_classes = [IsAuthenticated]
+    def get_queryset(self):
+        return Cart.objects.filter(user=self.request.user)
+
+    def list(self, request, *args, **kwargs):
+    Cart.objects.get_or_create(user=request.user)
+        return super().list(request, *args, **kwargs)
+class CartItemViewSet(viewsets.ModelViewSet):
+serializer_class = CartItemSerializer
+permission_classes = [IsAuthenticated]
+    def get_queryset(self):
+        return CartItem.objects.filter(
+        cart__user=self.request.user
+    )
+
+def perform_create(self, serializer):
+    cart, created = Cart.objects.get_or_create(
+        user=self.request.user
+    )
+    serializer.save(cart=cart)
