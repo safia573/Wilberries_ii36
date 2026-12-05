@@ -73,8 +73,8 @@ TEMPLATES = [
             ],
         },
     },
-]
-
+] 
+import
 WSGI_APPLICATION = 'my_site.wsgi.application'
 
 
